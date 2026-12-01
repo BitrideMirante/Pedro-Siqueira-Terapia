@@ -15,8 +15,9 @@ const DESCRICAO = "Foi bom o atendimento? Deixa uma avaliação rápida, leva um
 export const metadata: Metadata = {
   title: TITULO,
   description: DESCRICAO,
-  // nada daqui deve entrar em busca: é página de passagem
-  robots: { index: false, follow: false },
+  // Sem noindex de propósito: o robô do WhatsApp respeita essa marcação e
+  // se recusa a montar a prévia. Como a página redireciona na hora, ela não
+  // compete com o site na busca de qualquer jeito.
   openGraph: {
     title: TITULO,
     description: DESCRICAO,
