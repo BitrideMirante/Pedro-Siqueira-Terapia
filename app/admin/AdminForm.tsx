@@ -13,7 +13,7 @@ type Status = {
 // horario vazio = Pedro preenche na hora.
 const PONTOS_FIXOS: { nome: string; horario: string }[] = [
   { nome: "Praia principal", horario: "" },
-  { nome: "Praça da vila, em frente ao Jeri 20", horario: "18h às 23h" },
+  { nome: "Praça da vila, em frente ao Jeri 20", horario: "19h às 00h" },
 ];
 
 export function AdminForm({ statusInicial }: { statusInicial: Status }) {
