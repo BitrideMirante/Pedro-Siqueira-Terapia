@@ -1,7 +1,7 @@
 import { lerStatus } from "@/lib/kv";
 import { Video } from "@/components/Galeria";
 import { BarraAcao } from "@/components/BarraAcao";
-import { MSG_ATENDIMENTO, MSG_ATENDIMENTO_ANUNCIO, linkWhats } from "@/lib/whatsapp";
+import { MSG_ATENDIMENTO, MSG_ATENDIMENTO_ANUNCIO, MSG_ATENDIMENTO_QR, linkWhats } from "@/lib/whatsapp";
 
 export const dynamic = "force-dynamic"; // sempre busca o status mais recente
 
@@ -37,11 +37,12 @@ export default async function Home() {
   const local = status.local || "Local a confirmar";
 
   // Links com foto da seção final. Cada bloco inteiro é clicável.
-  type LinkFoto = { href: string; anuncio?: string; externo: boolean; foto: string; video?: string; posicao?: string; rotulo: string; aoVivo?: boolean; paisagem?: boolean; titulo: string; desc: string };
+  type LinkFoto = { href: string; anuncio?: string; qr?: string; externo: boolean; foto: string; video?: string; posicao?: string; rotulo: string; aoVivo?: boolean; paisagem?: boolean; titulo: string; desc: string };
   const links: LinkFoto[] = [
     {
       href: waUrl,
       anuncio: MSG_ATENDIMENTO_ANUNCIO,
+      qr: MSG_ATENDIMENTO_QR,
       externo: true,
       foto: "/quem-atende/pedro-braco.jpg",
       posicao: "50% 45%",
@@ -106,7 +107,7 @@ export default async function Home() {
                 direto no que o corpo está pedindo.
               </p>
               <div className="hero-acoes">
-                <a className="btn btn-escuro" href={waUrl} data-wa-anuncio={MSG_ATENDIMENTO_ANUNCIO} target="_blank" rel="noreferrer">
+                <a className="btn btn-escuro" href={waUrl} data-wa-anuncio={MSG_ATENDIMENTO_ANUNCIO} data-wa-qr={MSG_ATENDIMENTO_QR} target="_blank" rel="noreferrer">
                   Chamar no WhatsApp
                 </a>
               </div>
@@ -198,6 +199,7 @@ export default async function Home() {
                     className={`link${l.paisagem ? " link-paisagem" : ""}`}
                     href={l.href}
                     {...(l.anuncio ? { "data-wa-anuncio": l.anuncio } : {})}
+                    {...(l.qr ? { "data-wa-qr": l.qr } : {})}
                     {...(l.externo ? { target: "_blank", rel: "noreferrer" } : {})}
                   >
                     {conteudo}
@@ -219,7 +221,7 @@ export default async function Home() {
         </section>
       </main>
 
-      <BarraAcao waUrl={waUrl} waAnuncio={MSG_ATENDIMENTO_ANUNCIO} />
+      <BarraAcao waUrl={waUrl} waAnuncio={MSG_ATENDIMENTO_ANUNCIO} waQr={MSG_ATENDIMENTO_QR} />
     </>
   );
 }

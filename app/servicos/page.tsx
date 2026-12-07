@@ -3,8 +3,10 @@ import { Video } from "@/components/Galeria";
 import {
   MSG_ATENDIMENTO,
   MSG_ATENDIMENTO_ANUNCIO,
+  MSG_ATENDIMENTO_QR,
   MSG_EVENTO,
   MSG_EVENTO_ANUNCIO,
+  MSG_EVENTO_QR,
   propsWhats,
 } from "@/lib/whatsapp";
 
@@ -20,8 +22,8 @@ const DURACOES = [
 ];
 
 export default function Servicos() {
-  const wa = propsWhats(MSG_ATENDIMENTO, MSG_ATENDIMENTO_ANUNCIO);
-  const waEventos = propsWhats(MSG_EVENTO, MSG_EVENTO_ANUNCIO);
+  const wa = propsWhats(MSG_ATENDIMENTO, MSG_ATENDIMENTO_ANUNCIO, MSG_ATENDIMENTO_QR);
+  const waEventos = propsWhats(MSG_EVENTO, MSG_EVENTO_ANUNCIO, MSG_EVENTO_QR);
 
   return (
     <main>

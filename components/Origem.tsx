@@ -5,29 +5,46 @@ import { usePathname } from "next/navigation";
 
 // Carimba a origem da visita na mensagem do WhatsApp.
 //
-// O Google Ads adiciona um parâmetro na URL em todo clique de anúncio
-// (gclid, ou gbraid/wbraid no tráfego de iOS). Se ele estiver lá, todo link
-// de WhatsApp da página passa a abrir com a mensagem de anúncio.
+// Três caminhos, três textos:
+//
+//   anúncio  o Google Ads adiciona gclid na URL em todo clique de anúncio
+//            (gbraid ou wbraid no tráfego de iOS)
+//   QR       o QR da tela de bloqueio aponta pro site com ?o=qr no fim
+//   resto    busca orgânica, Perfil da Empresa, Instagram, boca a boca
+//
+// Se as duas marcas vierem juntas, ganha o anúncio.
 //
 // Por que no navegador e não na montagem do link: as páginas são
-// renderizadas no servidor, e o parâmetro pode já ter saído da URL se a
-// pessoa navegou pra outra rota depois de entrar. Guardar na sessionStorage
-// na primeira carga e ler de lá resolve isso. A sessão dura o tempo da
-// visita, que é o que importa aqui.
+// renderizadas no servidor, e a marca pode já ter saído da URL se a pessoa
+// navegou pra outra rota depois de entrar. Guardar na sessionStorage na
+// primeira carga e ler de lá resolve isso. A sessão dura o tempo da visita,
+// que é o que importa aqui.
 //
-// Nada disso depende de cookie de terceiros nem de consentimento: o
-// parâmetro vem na própria URL.
+// Nada disso depende de cookie de terceiros nem de consentimento: as marcas
+// vêm na própria URL.
 
-const CHAVE = "origem-anuncio";
-const MARCAS = ["gclid", "gbraid", "wbraid"];
+const CHAVE = "origem";
+const MARCAS_ANUNCIO = ["gclid", "gbraid", "wbraid"];
 
-function veioDeAnuncio() {
-  const naUrl = MARCAS.some((m) => new URLSearchParams(window.location.search).get(m));
+type Origem = "anuncio" | "qr";
+
+function origemDaVisita(): Origem | null {
+  const params = new URLSearchParams(window.location.search);
+  const naUrl: Origem | null = MARCAS_ANUNCIO.some((m) => params.get(m))
+    ? "anuncio"
+    : params.get("o") === "qr"
+      ? "qr"
+      : null;
 
   // Navegação privada ou storage bloqueado: vale o que está na URL agora.
   try {
-    if (naUrl) sessionStorage.setItem(CHAVE, "1");
-    return sessionStorage.getItem(CHAVE) === "1";
+    const guardada = sessionStorage.getItem(CHAVE) as Origem | null;
+    // anúncio ganha de QR, inclusive se o QR tiver chegado primeiro
+    if (naUrl === "anuncio" || (naUrl && guardada !== "anuncio")) {
+      sessionStorage.setItem(CHAVE, naUrl);
+      return naUrl;
+    }
+    return guardada === "anuncio" || guardada === "qr" ? guardada : null;
   } catch {
     return naUrl;
   }
@@ -39,10 +56,11 @@ export function Origem() {
   // Roda na primeira carga e a cada troca de rota, pra pegar também os
   // links da página nova (ex.: o botão do fim da /servicos).
   useEffect(() => {
-    if (!veioDeAnuncio()) return;
+    const origem = origemDaVisita();
+    if (!origem) return;
 
-    document.querySelectorAll<HTMLAnchorElement>('a[href*="wa.me/"][data-wa-anuncio]').forEach((a) => {
-      const texto = a.dataset.waAnuncio;
+    document.querySelectorAll<HTMLAnchorElement>('a[href*="wa.me/"]').forEach((a) => {
+      const texto = origem === "anuncio" ? a.dataset.waAnuncio : a.dataset.waQr;
       if (!texto) return;
       try {
         const url = new URL(a.href);
