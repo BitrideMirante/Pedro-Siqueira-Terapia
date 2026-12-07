@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
 import { Video } from "@/components/Galeria";
+import {
+  MSG_ATENDIMENTO,
+  MSG_ATENDIMENTO_ANUNCIO,
+  MSG_EVENTO,
+  MSG_EVENTO_ANUNCIO,
+  propsWhats,
+} from "@/lib/whatsapp";
 
 export const metadata: Metadata = {
   title: "Quick Massagem & Recovery · Pedro Siqueira & Marcela · Jeri, CE",
   description: "Quick massagem na cadeira, recovery e massagem nas pernas com drenagem e liberação. Sessões de 15, 20 ou 30 minutos. Também levamos a massagem pro seu evento.",
 };
-
-const WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "5551980602183").replace(/\D/g, "");
 
 const DURACOES = [
   { min: "15", desc: "Pausa rápida" },
@@ -15,9 +20,8 @@ const DURACOES = [
 ];
 
 export default function Servicos() {
-  const msg = encodeURIComponent("Oi, Pedro! Vi seu site e queria saber sobre um atendimento.");
-  const waUrl = `https://wa.me/${WHATSAPP}?text=${msg}`;
-  const waEventos = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Oi, Pedro! Vi o site e quero conversar sobre massagem para um evento.")}`;
+  const wa = propsWhats(MSG_ATENDIMENTO, MSG_ATENDIMENTO_ANUNCIO);
+  const waEventos = propsWhats(MSG_EVENTO, MSG_EVENTO_ANUNCIO);
 
   return (
     <main>
@@ -123,7 +127,7 @@ export default function Servicos() {
                 <li>Eventos esportivos</li>
                 <li>Pousadas e hotéis</li>
               </ul>
-              <a className="btn btn-escuro" href={waEventos} target="_blank" rel="noreferrer">
+              <a className="btn btn-escuro" {...waEventos} target="_blank" rel="noreferrer">
                 Falar sobre um evento
               </a>
             </div>
@@ -135,7 +139,7 @@ export default function Servicos() {
         <div className="wrap">
           <h2 className="display">Bora marcar?</h2>
           <p className="lead">Chame no WhatsApp e combine seu atendimento.</p>
-          <a className="btn btn-claro" href={waUrl} target="_blank" rel="noreferrer">
+          <a className="btn btn-claro" {...wa} target="_blank" rel="noreferrer">
             Chamar no WhatsApp
           </a>
           <div className="assinatura">

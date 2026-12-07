@@ -1,10 +1,10 @@
 import { lerStatus } from "@/lib/kv";
 import { Video } from "@/components/Galeria";
 import { BarraAcao } from "@/components/BarraAcao";
+import { MSG_ATENDIMENTO, MSG_ATENDIMENTO_ANUNCIO, linkWhats } from "@/lib/whatsapp";
 
 export const dynamic = "force-dynamic"; // sempre busca o status mais recente
 
-const WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "5551980602183").replace(/\D/g, "");
 const INSTAGRAM_LINK = process.env.NEXT_PUBLIC_INSTAGRAM_LINK || "https://www.instagram.com/pedrosiqueiraterapeuta/";
 const TIKTOK_ATIVO = process.env.NEXT_PUBLIC_TIKTOK_ATIVO === "true";
 // Nosso ponto no Google Maps. Dá pra sobrescrever pela Vercel se um dia mudar.
@@ -32,16 +32,16 @@ const EQUIPE = [
 
 export default async function Home() {
   const status = await lerStatus();
-  const msg = encodeURIComponent("Oi, Pedro! Vi seu site e queria saber sobre um atendimento.");
-  const waUrl = `https://wa.me/${WHATSAPP}?text=${msg}`;
+  const waUrl = linkWhats(MSG_ATENDIMENTO);
   const ativo = status.ativo;
   const local = status.local || "Local a confirmar";
 
   // Links com foto da seção final. Cada bloco inteiro é clicável.
-  type LinkFoto = { href: string; externo: boolean; foto: string; video?: string; posicao?: string; rotulo: string; aoVivo?: boolean; paisagem?: boolean; titulo: string; desc: string };
+  type LinkFoto = { href: string; anuncio?: string; externo: boolean; foto: string; video?: string; posicao?: string; rotulo: string; aoVivo?: boolean; paisagem?: boolean; titulo: string; desc: string };
   const links: LinkFoto[] = [
     {
       href: waUrl,
+      anuncio: MSG_ATENDIMENTO_ANUNCIO,
       externo: true,
       foto: "/quem-atende/pedro-braco.jpg",
       posicao: "50% 45%",
@@ -106,7 +106,7 @@ export default async function Home() {
                 direto no que o corpo está pedindo.
               </p>
               <div className="hero-acoes">
-                <a className="btn btn-escuro" href={waUrl} target="_blank" rel="noreferrer">
+                <a className="btn btn-escuro" href={waUrl} data-wa-anuncio={MSG_ATENDIMENTO_ANUNCIO} target="_blank" rel="noreferrer">
                   Chamar no WhatsApp
                 </a>
               </div>
@@ -197,6 +197,7 @@ export default async function Home() {
                     key={l.titulo}
                     className={`link${l.paisagem ? " link-paisagem" : ""}`}
                     href={l.href}
+                    {...(l.anuncio ? { "data-wa-anuncio": l.anuncio } : {})}
                     {...(l.externo ? { target: "_blank", rel: "noreferrer" } : {})}
                   >
                     {conteudo}
@@ -218,7 +219,7 @@ export default async function Home() {
         </section>
       </main>
 
-      <BarraAcao waUrl={waUrl} />
+      <BarraAcao waUrl={waUrl} waAnuncio={MSG_ATENDIMENTO_ANUNCIO} />
     </>
   );
 }

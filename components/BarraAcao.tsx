@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 // Botão de WhatsApp que aparece no rodapé da tela depois que a pessoa passa do topo.
 // Some de novo quando chega na seção de contato (que já tem o botão dela).
-export function BarraAcao({ waUrl }: { waUrl: string }) {
+export function BarraAcao({ waUrl, waAnuncio }: { waUrl: string; waAnuncio: string }) {
   const [visivel, setVisivel] = useState(false);
 
   useEffect(() => {
@@ -34,7 +34,7 @@ export function BarraAcao({ waUrl }: { waUrl: string }) {
 
   return (
     <div className={`flutuante ${visivel ? "visivel" : ""}`} aria-hidden={!visivel}>
-      <a className="btn btn-escuro" href={waUrl} target="_blank" rel="noreferrer" tabIndex={visivel ? 0 : -1}>
+      <a className="btn btn-escuro" href={waUrl} data-wa-anuncio={waAnuncio} target="_blank" rel="noreferrer" tabIndex={visivel ? 0 : -1}>
         Chamar no WhatsApp
       </a>
     </div>

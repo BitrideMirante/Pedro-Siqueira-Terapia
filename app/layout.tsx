@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Medicao } from "@/components/Medicao";
+import { Origem } from "@/components/Origem";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://pedrosiqueiraterapeuta.com.br"),
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="pt-BR">
       <body>
         {children}
+        <Origem />
         <Medicao />
       </body>
     </html>
