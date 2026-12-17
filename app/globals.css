@@ -916,7 +916,10 @@ video {
   .hero-foto {
     margin: 0 calc(-1 * var(--pad));
     aspect-ratio: auto;
-    height: min(78svh, 140vw);
+    /* A foto não pode empurrar o botão de WhatsApp pra fora da dobra: ele é
+       o ponto onde nasce toda venda. Com 78svh o botão caía logo abaixo da
+       borda no celular, e a pessoa via meio botão. */
+    height: min(62svh, 120vw);
     border-radius: 0;
   }
   .hero-foto img {

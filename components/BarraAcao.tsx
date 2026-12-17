@@ -2,8 +2,19 @@
 
 import { useEffect, useState } from "react";
 
-// Botão de WhatsApp que aparece no rodapé da tela depois que a pessoa passa do topo.
-// Some de novo quando chega na seção de contato (que já tem o botão dela).
+// Botão de WhatsApp fixo no rodapé da tela.
+//
+// Ele vigia o BOTÃO do hero, não a seção inteira, e com threshold 1: aparece
+// no instante em que o botão de cima deixa de estar inteiro na tela, e some
+// quando o botão de cima está inteiro de novo. Nunca aparecem os dois ao
+// mesmo tempo, e nunca sobra uma faixa de rolagem sem nenhum botão inteiro.
+//
+// Vigiar a seção inteira, como era antes, abria um buraco no celular: a foto
+// do hero empurra o botão pra logo abaixo da dobra, e a barra só vinha depois
+// que o hero todo saía de cena. No meio disso a pessoa via meio botão e mais
+// nada.
+//
+// Some também na seção de contato, que já tem o botão dela.
 export function BarraAcao({
   waUrl,
   waAnuncio,
@@ -20,28 +31,39 @@ export function BarraAcao({
   const [visivel, setVisivel] = useState(false);
 
   useEffect(() => {
-    const topo = document.getElementById("topo");
+    const botaoTopo = document.querySelector<HTMLElement>(".hero-acoes .btn");
     const contato = document.getElementById("contato");
-    if (!topo || !contato) return;
+    if (!botaoTopo || !contato) return;
 
-    let topoVisivel = true;
+    // começa visível: se o botão de cima estiver inteiro na tela, o próprio
+    // observador corrige na primeira leitura, que vem logo
+    let botaoInteiro = false;
     let contatoVisivel = false;
-    const atualizar = () => setVisivel(!topoVisivel && !contatoVisivel);
+    const atualizar = () => setVisivel(!botaoInteiro && !contatoVisivel);
+    atualizar();
 
-    const obs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.target === topo) topoVisivel = e.isIntersecting;
-          if (e.target === contato) contatoVisivel = e.isIntersecting;
-        });
+    const obsBotao = new IntersectionObserver(
+      ([e]) => {
+        botaoInteiro = e.intersectionRatio >= 0.99;
+        atualizar();
+      },
+      { threshold: [0, 0.99, 1] }
+    );
+
+    const obsContato = new IntersectionObserver(
+      ([e]) => {
+        contatoVisivel = e.isIntersecting;
         atualizar();
       },
       { threshold: 0.05 }
     );
 
-    obs.observe(topo);
-    obs.observe(contato);
-    return () => obs.disconnect();
+    obsBotao.observe(botaoTopo);
+    obsContato.observe(contato);
+    return () => {
+      obsBotao.disconnect();
+      obsContato.disconnect();
+    };
   }, []);
 
   return (
