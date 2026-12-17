@@ -1,30 +1,69 @@
 // Textos das mensagens de WhatsApp e montagem dos links.
 //
-// A ideia: a própria mensagem que o cliente manda diz de onde ele veio.
-// São três caminhos e três textos:
+// Duas dimensões, independentes uma da outra:
 //
-//   anúncio do Google Ads  ->  "Vi seu anúncio"
-//   QR da tela de bloqueio ->  "Peguei seu QR code"
-//   todo o resto           ->  "Vi seu site"
+//   ORIGEM  de onde a pessoa veio. Resolvida no navegador, pelo <Origem />.
+//
+//     anúncio do Google Ads  ->  "Vi seu anúncio"  / "I saw your ad"
+//     QR da tela de bloqueio ->  "Peguei seu QR code" / "I scanned your QR code"
+//     todo o resto           ->  "Vi seu site" / "I saw your website"
+//
+//   IDIOMA  em que língua a página está. Resolvido no servidor, pela rota:
+//           caminho que começa com /en é inglês, qualquer outro é português.
 //
 // Assim dá pra contar, no celular, quantas conversas cada caminho trouxe de
 // verdade. A conversão que o Ads reporta é clique no botão, não conversa
 // iniciada, e o QR nunca teve número nenhum.
+//
+// A primeira linha em inglês espelha a primeira linha em português de
+// propósito: ela serve ao mesmo tempo como carimbo de origem e como carimbo
+// de idioma, e dá pra identificar a procedência só de bater o olho.
 //
 // Se as duas marcas vierem juntas, ganha o anúncio: é o caminho que decide
 // dinheiro.
 
 export const WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "5551980602183").replace(/\D/g, "");
 
-// Atendimento, o texto dos botões gerais do site.
-export const MSG_ATENDIMENTO = "Oi, Pedro! Vi seu site e queria saber sobre um atendimento.";
-export const MSG_ATENDIMENTO_ANUNCIO = "Oi, Pedro! Vi seu anúncio e queria saber sobre um atendimento.";
-export const MSG_ATENDIMENTO_QR = "Oi, Pedro! Peguei seu QR code e queria saber sobre um atendimento.";
+export type Idioma = "pt" | "en";
 
-// Eventos, o botão da /servicos que fala de empresa, casamento, esportivo.
-export const MSG_EVENTO = "Oi, Pedro! Vi o site e quero conversar sobre massagem para um evento.";
-export const MSG_EVENTO_ANUNCIO = "Oi, Pedro! Vi seu anúncio e quero conversar sobre massagem para um evento.";
-export const MSG_EVENTO_QR = "Oi, Pedro! Peguei seu QR code e quero conversar sobre massagem para um evento.";
+type Trio = { padrao: string; anuncio: string; qr: string };
+
+// Atendimento é o texto dos botões gerais do site.
+// Evento é o botão da página de serviços que fala de empresa, casamento, esportivo.
+export const MENSAGENS: Record<Idioma, { atendimento: Trio; evento: Trio }> = {
+  pt: {
+    atendimento: {
+      padrao: "Oi, Pedro! Vi seu site e queria saber sobre um atendimento.",
+      anuncio: "Oi, Pedro! Vi seu anúncio e queria saber sobre um atendimento.",
+      qr: "Oi, Pedro! Peguei seu QR code e queria saber sobre um atendimento.",
+    },
+    evento: {
+      padrao: "Oi, Pedro! Vi o site e quero conversar sobre massagem para um evento.",
+      anuncio: "Oi, Pedro! Vi seu anúncio e quero conversar sobre massagem para um evento.",
+      qr: "Oi, Pedro! Peguei seu QR code e quero conversar sobre massagem para um evento.",
+    },
+  },
+  en: {
+    atendimento: {
+      padrao: "Hi, Pedro! I saw your website and I'd like to know about a session.",
+      anuncio: "Hi, Pedro! I saw your ad and I'd like to know about a session.",
+      qr: "Hi, Pedro! I scanned your QR code and I'd like to know about a session.",
+    },
+    evento: {
+      padrao: "Hi, Pedro! I saw your website and I'd like to talk about massage for an event.",
+      anuncio: "Hi, Pedro! I saw your ad and I'd like to talk about massage for an event.",
+      qr: "Hi, Pedro! I scanned your QR code and I'd like to talk about massage for an event.",
+    },
+  },
+};
+
+// Os nomes antigos continuam valendo: são o português, que não mudou.
+export const MSG_ATENDIMENTO = MENSAGENS.pt.atendimento.padrao;
+export const MSG_ATENDIMENTO_ANUNCIO = MENSAGENS.pt.atendimento.anuncio;
+export const MSG_ATENDIMENTO_QR = MENSAGENS.pt.atendimento.qr;
+export const MSG_EVENTO = MENSAGENS.pt.evento.padrao;
+export const MSG_EVENTO_ANUNCIO = MENSAGENS.pt.evento.anuncio;
+export const MSG_EVENTO_QR = MENSAGENS.pt.evento.qr;
 
 export function linkWhats(msg: string) {
   return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
@@ -41,5 +80,18 @@ export function propsWhats(msg: string, msgAnuncio: string, msgQr?: string) {
     href: linkWhats(msg),
     "data-wa-anuncio": msgAnuncio,
     ...(msgQr ? { "data-wa-qr": msgQr } : {}),
+  };
+}
+
+// Atalho pros dois usos do site: já escolhe o trio do idioma da página.
+// O <Origem /> continua lendo os mesmos data-, então ele não muda.
+export type PropsWhats = { href: string; "data-wa-anuncio": string; "data-wa-qr": string };
+
+export function whatsDe(idioma: Idioma, qual: "atendimento" | "evento"): PropsWhats {
+  const trio = MENSAGENS[idioma][qual];
+  return {
+    href: linkWhats(trio.padrao),
+    "data-wa-anuncio": trio.anuncio,
+    "data-wa-qr": trio.qr,
   };
 }

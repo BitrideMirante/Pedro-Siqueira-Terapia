@@ -220,7 +220,49 @@ video {
 /* ---------- hero ---------- */
 
 .hero {
+  position: relative; /* âncora do seletor de idioma no canto de cima */
   padding: clamp(28px, 5vw, 56px) 0 clamp(56px, 8vw, 96px);
+}
+
+/* ---------- seletor de idioma ---------- */
+
+.idioma {
+  font-family: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* no hero, por cima da foto escura */
+.idioma-topo {
+  position: absolute;
+  z-index: 3;
+  top: max(16px, env(safe-area-inset-top));
+  right: var(--pad);
+  color: #fff;
+  padding: 9px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(6px);
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.idioma-topo:hover {
+  background: rgba(0, 0, 0, 0.55);
+  border-color: #fff;
+}
+
+/* na página de serviços o topo é claro: vai na mesma linha do "voltar" */
+.idioma-linha {
+  color: var(--muted);
+}
+
+.idioma-linha:hover {
+  color: var(--ink);
 }
 
 .hero .wrap {
@@ -1070,6 +1112,10 @@ video {
 
 /* ---------- página de serviços ---------- */
 .voltar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
   padding-top: 28px;
   font-size: 14px;
   font-weight: 600;

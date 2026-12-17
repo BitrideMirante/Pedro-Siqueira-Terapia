@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import "./globals.css";
 import { Medicao } from "@/components/Medicao";
 import { Origem } from "@/components/Origem";
@@ -22,9 +23,15 @@ export const viewport: Viewport = {
   themeColor: "#161513",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+// O idioma do <html> acompanha a rota. O caminho chega aqui pelo cabeçalho
+// x-rota, posto pelo middleware.ts, porque o layout raiz não recebe a rota
+// por conta própria. Regra: caminho que começa com /en é inglês.
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const rota = (await headers()).get("x-rota") || "/";
+  const lang = rota === "/en" || rota.startsWith("/en/") ? "en" : "pt-BR";
+
   return (
-    <html lang="pt-BR">
+    <html lang={lang}>
       <body>
         {children}
         <Origem />
