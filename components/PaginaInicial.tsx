@@ -28,15 +28,15 @@ export async function PaginaInicial({ idioma }: { idioma: Idioma }) {
   const rotas = ROTAS[idioma];
   const status = await lerStatus();
   const wa = whatsDe(idioma, "atendimento");
+  // só os data-wa-*, sem o href: é o que vai nos links e na barra flutuante
+  const { href: _hrefWa, ...dadosWa } = wa;
   const ativo = status.ativo;
   const local = status.local || "Local a confirmar";
 
   // Links com foto da seção final. Cada bloco inteiro é clicável.
   type LinkFoto = {
     href: string;
-    anuncio?: string;
-    busca?: string;
-    qr?: string;
+    wa?: Record<string, string>;
     externo: boolean;
     foto: string;
     video?: string;
@@ -50,9 +50,7 @@ export async function PaginaInicial({ idioma }: { idioma: Idioma }) {
   const links: LinkFoto[] = [
     {
       href: wa.href,
-      anuncio: wa["data-wa-anuncio"],
-      busca: wa["data-wa-busca"],
-      qr: wa["data-wa-qr"],
+      wa: dadosWa,
       externo: true,
       foto: "/quem-atende/pedro-braco.jpg",
       posicao: "50% 45%",
@@ -211,9 +209,7 @@ export async function PaginaInicial({ idioma }: { idioma: Idioma }) {
                     key={l.titulo}
                     className={`link${l.paisagem ? " link-paisagem" : ""}`}
                     href={l.href}
-                    {...(l.anuncio ? { "data-wa-anuncio": l.anuncio } : {})}
-                    {...(l.busca ? { "data-wa-busca": l.busca } : {})}
-                    {...(l.qr ? { "data-wa-qr": l.qr } : {})}
+                    {...(l.wa ?? {})}
                     {...(l.externo ? { target: "_blank", rel: "noreferrer" } : {})}
                   >
                     {conteudo}
@@ -235,7 +231,7 @@ export async function PaginaInicial({ idioma }: { idioma: Idioma }) {
         </section>
       </main>
 
-      <BarraAcao waUrl={wa.href} waAnuncio={wa["data-wa-anuncio"]} waBusca={wa["data-wa-busca"]} waQr={wa["data-wa-qr"]} rotulo={t.btnWhats} />
+      <BarraAcao waUrl={wa.href} waDados={dadosWa} rotulo={t.btnWhats} />
     </>
   );
 }

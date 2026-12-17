@@ -7,6 +7,9 @@
 //     Performance Max        ->  "Vi seu anúncio" / "I saw your ad"
 //     campanha de pesquisa   ->  "Achei seu anúncio no Google" / "I found your ad on Google"
 //     QR da tela de bloqueio ->  "Peguei seu QR code" / "I scanned your QR code"
+//     Instagram              ->  "Vi vocês no Instagram" / "I saw you on Instagram"
+//     Perfil da Empresa      ->  "Vi vocês no Google Maps" / "I saw you on Google Maps"
+//     TikTok                 ->  "Vi vocês no TikTok" / "I saw you on TikTok"
 //     todo o resto           ->  "Vi seu site" / "I saw your website"
 //
 // As duas campanhas de anúncio só se separam porque cada uma carrega o seu
@@ -25,14 +28,21 @@
 // propósito: ela serve ao mesmo tempo como carimbo de origem e como carimbo
 // de idioma, e dá pra identificar a procedência só de bater o olho.
 //
-// Se as duas marcas vierem juntas, ganha o anúncio: é o caminho que decide
-// dinheiro.
+// Anúncio ganha de qualquer outra marca: é o caminho que decide dinheiro.
+//
+// As marcas de canal (qr, ig, gbp, tiktok) vão na mão, no link que o Pedro
+// controla em cada lugar: ?o=ig na bio do Instagram, ?o=gbp no campo site do
+// Perfil da Empresa, ?o=tiktok na bio do TikTok. Quem chega sem marca
+// nenhuma é boca a boca ou busca orgânica, e fica no texto padrão.
 
 export const WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "5551980602183").replace(/\D/g, "");
 
 export type Idioma = "pt" | "en";
 
-type Textos = { padrao: string; anuncio: string; busca: string; qr: string };
+export const CANAIS = ["qr", "ig", "gbp", "tiktok"] as const;
+export type Canal = (typeof CANAIS)[number];
+
+type Textos = { padrao: string; anuncio: string; busca: string } & Record<Canal, string>;
 
 // Atendimento é o texto dos botões gerais do site.
 // Evento é o botão da página de serviços que fala de empresa, casamento, esportivo.
@@ -43,12 +53,18 @@ export const MENSAGENS: Record<Idioma, { atendimento: Textos; evento: Textos }> 
       anuncio: "Oi, Pedro! Vi seu anúncio e queria saber sobre um atendimento.",
       busca: "Oi, Pedro! Achei seu anúncio no Google e queria saber sobre um atendimento.",
       qr: "Oi, Pedro! Peguei seu QR code e queria saber sobre um atendimento.",
+      ig: "Oi, Pedro! Vi vocês no Instagram e queria saber sobre um atendimento.",
+      gbp: "Oi, Pedro! Vi vocês no Google Maps e queria saber sobre um atendimento.",
+      tiktok: "Oi, Pedro! Vi vocês no TikTok e queria saber sobre um atendimento.",
     },
     evento: {
       padrao: "Oi, Pedro! Vi o site e quero conversar sobre massagem para um evento.",
       anuncio: "Oi, Pedro! Vi seu anúncio e quero conversar sobre massagem para um evento.",
       busca: "Oi, Pedro! Achei seu anúncio no Google e quero conversar sobre massagem para um evento.",
       qr: "Oi, Pedro! Peguei seu QR code e quero conversar sobre massagem para um evento.",
+      ig: "Oi, Pedro! Vi vocês no Instagram e quero conversar sobre massagem para um evento.",
+      gbp: "Oi, Pedro! Vi vocês no Google Maps e quero conversar sobre massagem para um evento.",
+      tiktok: "Oi, Pedro! Vi vocês no TikTok e quero conversar sobre massagem para um evento.",
     },
   },
   en: {
@@ -57,12 +73,18 @@ export const MENSAGENS: Record<Idioma, { atendimento: Textos; evento: Textos }> 
       anuncio: "Hi, Pedro! I saw your ad and I'd like to know about a session.",
       busca: "Hi, Pedro! I found your ad on Google and I'd like to know about a session.",
       qr: "Hi, Pedro! I scanned your QR code and I'd like to know about a session.",
+      ig: "Hi, Pedro! I saw you on Instagram and I'd like to know about a session.",
+      gbp: "Hi, Pedro! I saw you on Google Maps and I'd like to know about a session.",
+      tiktok: "Hi, Pedro! I saw you on TikTok and I'd like to know about a session.",
     },
     evento: {
       padrao: "Hi, Pedro! I saw your website and I'd like to talk about massage for an event.",
       anuncio: "Hi, Pedro! I saw your ad and I'd like to talk about massage for an event.",
       busca: "Hi, Pedro! I found your ad on Google and I'd like to talk about massage for an event.",
       qr: "Hi, Pedro! I scanned your QR code and I'd like to talk about massage for an event.",
+      ig: "Hi, Pedro! I saw you on Instagram and I'd like to talk about massage for an event.",
+      gbp: "Hi, Pedro! I saw you on Google Maps and I'd like to talk about massage for an event.",
+      tiktok: "Hi, Pedro! I saw you on TikTok and I'd like to talk about massage for an event.",
     },
   },
 };
@@ -96,14 +118,16 @@ export function propsWhats(msg: string, msgAnuncio: string, msgQr?: string, msgB
 
 // Atalho pros dois usos do site: já escolhe o trio do idioma da página.
 // O <Origem /> continua lendo os mesmos data-, então ele não muda.
-export type PropsWhats = { href: string; "data-wa-anuncio": string; "data-wa-busca": string; "data-wa-qr": string };
+export type PropsWhats = { href: string } & Record<string, string>;
 
 export function whatsDe(idioma: Idioma, qual: "atendimento" | "evento"): PropsWhats {
   const textos = MENSAGENS[idioma][qual];
-  return {
+  const props: PropsWhats = {
     href: linkWhats(textos.padrao),
     "data-wa-anuncio": textos.anuncio,
     "data-wa-busca": textos.busca,
-    "data-wa-qr": textos.qr,
   };
+  // um data- por canal, montado da lista: canal novo entra só em CANAIS
+  for (const canal of CANAIS) props[`data-wa-${canal}`] = textos[canal];
+  return props;
 }

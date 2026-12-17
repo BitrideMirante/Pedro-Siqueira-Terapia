@@ -12,10 +12,14 @@ import { usePathname } from "next/navigation";
 //   busca    anúncio que também traz o=busca, o sufixo de URL final da
 //            campanha de pesquisa. A Performance Max manda o=pmax e cai no
 //            texto genérico de anúncio, que é o dela
-//   QR       o QR da tela de bloqueio aponta pro site com ?o=qr no fim
-//   resto    busca orgânica, Perfil da Empresa, Instagram, boca a boca
+//   canal    link que o Pedro controla e marcou na mão:
+//              ?o=qr      QR da tela de bloqueio
+//              ?o=ig      bio do Instagram e figurinha de story
+//              ?o=gbp     campo site do Perfil da Empresa
+//              ?o=tiktok  bio do TikTok
+//   resto    busca orgânica e boca a boca
 //
-// Se as duas marcas vierem juntas, ganha o anúncio.
+// Se vierem juntas, ganha o anúncio. Entre canais, vale o primeiro da visita.
 //
 // Por que no navegador e não na montagem do link: as páginas são
 // renderizadas no servidor, e a marca pode já ter saído da URL se a pessoa
@@ -28,30 +32,34 @@ import { usePathname } from "next/navigation";
 
 const CHAVE = "origem";
 const MARCAS_ANUNCIO = ["gclid", "gbraid", "wbraid"];
+const CANAIS = ["qr", "ig", "gbp", "tiktok"] as const;
 
-type Origem = "anuncio" | "busca" | "qr";
+type Canal = (typeof CANAIS)[number];
+type Origem = "anuncio" | "busca" | Canal;
+
+const ehAnuncio = (o: Origem | null) => o === "anuncio" || o === "busca";
 
 function origemDaVisita(): Origem | null {
   const params = new URLSearchParams(window.location.search);
-  const ehAnuncio = MARCAS_ANUNCIO.some((m) => params.get(m));
-  const naUrl: Origem | null = ehAnuncio
-    ? params.get("o") === "busca"
+  const o = params.get("o");
+  const veioDeAnuncio = MARCAS_ANUNCIO.some((m) => params.get(m));
+  const naUrl: Origem | null = veioDeAnuncio
+    ? o === "busca"
       ? "busca"
       : "anuncio"
-    : params.get("o") === "qr"
-      ? "qr"
+    : CANAIS.includes(o as Canal)
+      ? (o as Canal)
       : null;
 
   // Navegação privada ou storage bloqueado: vale o que está na URL agora.
   try {
     const guardada = sessionStorage.getItem(CHAVE) as Origem | null;
-    // anúncio ganha de QR, inclusive se o QR tiver chegado primeiro
-    const ehAnuncioGuardado = guardada === "anuncio" || guardada === "busca";
-    if ((naUrl === "anuncio" || naUrl === "busca") || (naUrl && !ehAnuncioGuardado)) {
-      sessionStorage.setItem(CHAVE, naUrl);
+    // anúncio ganha de canal, inclusive se o canal tiver chegado primeiro
+    if (ehAnuncio(naUrl) || (naUrl && !ehAnuncio(guardada))) {
+      sessionStorage.setItem(CHAVE, naUrl as Origem);
       return naUrl;
     }
-    return guardada === "anuncio" || guardada === "busca" || guardada === "qr" ? guardada : null;
+    return guardada && (ehAnuncio(guardada) || CANAIS.includes(guardada as Canal)) ? guardada : null;
   } catch {
     return naUrl;
   }
@@ -67,13 +75,13 @@ export function Origem() {
     if (!origem) return;
 
     document.querySelectorAll<HTMLAnchorElement>('a[href*="wa.me/"]').forEach((a) => {
-      // link sem a versão específica cai na de anúncio, e só então no padrão
+      // data-wa-busca cai em data-wa-anuncio; link sem a versão fica no padrão
       const texto =
         origem === "busca"
           ? a.dataset.waBusca ?? a.dataset.waAnuncio
           : origem === "anuncio"
             ? a.dataset.waAnuncio
-            : a.dataset.waQr;
+            : a.dataset[`wa${origem.charAt(0).toUpperCase()}${origem.slice(1)}`];
       if (!texto) return;
       try {
         const url = new URL(a.href);

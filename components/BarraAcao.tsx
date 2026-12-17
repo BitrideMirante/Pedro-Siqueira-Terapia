@@ -17,15 +17,12 @@ import { useEffect, useState } from "react";
 // Some também na seção de contato, que já tem o botão dela.
 export function BarraAcao({
   waUrl,
-  waAnuncio,
-  waBusca,
-  waQr,
+  waDados,
   rotulo = "Chamar no WhatsApp",
 }: {
   waUrl: string;
-  waAnuncio: string;
-  waBusca: string;
-  waQr: string;
+  // todos os data-wa-* do link, montados pelo whatsDe
+  waDados: Record<string, string>;
   rotulo?: string;
 }) {
   const [visivel, setVisivel] = useState(false);
@@ -68,7 +65,7 @@ export function BarraAcao({
 
   return (
     <div className={`flutuante ${visivel ? "visivel" : ""}`} aria-hidden={!visivel}>
-      <a className="btn btn-escuro" href={waUrl} data-wa-anuncio={waAnuncio} data-wa-busca={waBusca} data-wa-qr={waQr} target="_blank" rel="noreferrer" tabIndex={visivel ? 0 : -1}>
+      <a className="btn btn-escuro" href={waUrl} {...waDados} target="_blank" rel="noreferrer" tabIndex={visivel ? 0 : -1}>
         {rotulo}
       </a>
     </div>
