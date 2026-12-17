@@ -4,9 +4,15 @@
 //
 //   ORIGEM  de onde a pessoa veio. Resolvida no navegador, pelo <Origem />.
 //
-//     anúncio do Google Ads  ->  "Vi seu anúncio"  / "I saw your ad"
+//     Performance Max        ->  "Vi seu anúncio" / "I saw your ad"
+//     campanha de pesquisa   ->  "Achei seu anúncio no Google" / "I found your ad on Google"
 //     QR da tela de bloqueio ->  "Peguei seu QR code" / "I scanned your QR code"
 //     todo o resto           ->  "Vi seu site" / "I saw your website"
+//
+// As duas campanhas de anúncio só se separam porque cada uma carrega o seu
+// próprio sufixo de URL final lá no Google Ads: o=pmax e o=busca. Anúncio
+// que chegar sem sufixo cai no texto genérico de anúncio, que é o da
+// Performance Max.
 //
 //   IDIOMA  em que língua a página está. Resolvido no servidor, pela rota:
 //           caminho que começa com /en é inglês, qualquer outro é português.
@@ -26,20 +32,22 @@ export const WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "55519806021
 
 export type Idioma = "pt" | "en";
 
-type Trio = { padrao: string; anuncio: string; qr: string };
+type Textos = { padrao: string; anuncio: string; busca: string; qr: string };
 
 // Atendimento é o texto dos botões gerais do site.
 // Evento é o botão da página de serviços que fala de empresa, casamento, esportivo.
-export const MENSAGENS: Record<Idioma, { atendimento: Trio; evento: Trio }> = {
+export const MENSAGENS: Record<Idioma, { atendimento: Textos; evento: Textos }> = {
   pt: {
     atendimento: {
       padrao: "Oi, Pedro! Vi seu site e queria saber sobre um atendimento.",
       anuncio: "Oi, Pedro! Vi seu anúncio e queria saber sobre um atendimento.",
+      busca: "Oi, Pedro! Achei seu anúncio no Google e queria saber sobre um atendimento.",
       qr: "Oi, Pedro! Peguei seu QR code e queria saber sobre um atendimento.",
     },
     evento: {
       padrao: "Oi, Pedro! Vi o site e quero conversar sobre massagem para um evento.",
       anuncio: "Oi, Pedro! Vi seu anúncio e quero conversar sobre massagem para um evento.",
+      busca: "Oi, Pedro! Achei seu anúncio no Google e quero conversar sobre massagem para um evento.",
       qr: "Oi, Pedro! Peguei seu QR code e quero conversar sobre massagem para um evento.",
     },
   },
@@ -47,11 +55,13 @@ export const MENSAGENS: Record<Idioma, { atendimento: Trio; evento: Trio }> = {
     atendimento: {
       padrao: "Hi, Pedro! I saw your website and I'd like to know about a session.",
       anuncio: "Hi, Pedro! I saw your ad and I'd like to know about a session.",
+      busca: "Hi, Pedro! I found your ad on Google and I'd like to know about a session.",
       qr: "Hi, Pedro! I scanned your QR code and I'd like to know about a session.",
     },
     evento: {
       padrao: "Hi, Pedro! I saw your website and I'd like to talk about massage for an event.",
       anuncio: "Hi, Pedro! I saw your ad and I'd like to talk about massage for an event.",
+      busca: "Hi, Pedro! I found your ad on Google and I'd like to talk about massage for an event.",
       qr: "Hi, Pedro! I scanned your QR code and I'd like to talk about massage for an event.",
     },
   },
@@ -75,23 +85,25 @@ export function linkWhats(msg: string) {
 // Nada de adivinhar por substituição de palavra: cada link diz quais são
 // as suas próprias versões. Link sem uma das versões fica com o texto
 // padrão naquele caso.
-export function propsWhats(msg: string, msgAnuncio: string, msgQr?: string) {
+export function propsWhats(msg: string, msgAnuncio: string, msgQr?: string, msgBusca?: string) {
   return {
     href: linkWhats(msg),
     "data-wa-anuncio": msgAnuncio,
+    ...(msgBusca ? { "data-wa-busca": msgBusca } : {}),
     ...(msgQr ? { "data-wa-qr": msgQr } : {}),
   };
 }
 
 // Atalho pros dois usos do site: já escolhe o trio do idioma da página.
 // O <Origem /> continua lendo os mesmos data-, então ele não muda.
-export type PropsWhats = { href: string; "data-wa-anuncio": string; "data-wa-qr": string };
+export type PropsWhats = { href: string; "data-wa-anuncio": string; "data-wa-busca": string; "data-wa-qr": string };
 
 export function whatsDe(idioma: Idioma, qual: "atendimento" | "evento"): PropsWhats {
-  const trio = MENSAGENS[idioma][qual];
+  const textos = MENSAGENS[idioma][qual];
   return {
-    href: linkWhats(trio.padrao),
-    "data-wa-anuncio": trio.anuncio,
-    "data-wa-qr": trio.qr,
+    href: linkWhats(textos.padrao),
+    "data-wa-anuncio": textos.anuncio,
+    "data-wa-busca": textos.busca,
+    "data-wa-qr": textos.qr,
   };
 }

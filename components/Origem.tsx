@@ -9,6 +9,9 @@ import { usePathname } from "next/navigation";
 //
 //   anúncio  o Google Ads adiciona gclid na URL em todo clique de anúncio
 //            (gbraid ou wbraid no tráfego de iOS)
+//   busca    anúncio que também traz o=busca, o sufixo de URL final da
+//            campanha de pesquisa. A Performance Max manda o=pmax e cai no
+//            texto genérico de anúncio, que é o dela
 //   QR       o QR da tela de bloqueio aponta pro site com ?o=qr no fim
 //   resto    busca orgânica, Perfil da Empresa, Instagram, boca a boca
 //
@@ -26,12 +29,15 @@ import { usePathname } from "next/navigation";
 const CHAVE = "origem";
 const MARCAS_ANUNCIO = ["gclid", "gbraid", "wbraid"];
 
-type Origem = "anuncio" | "qr";
+type Origem = "anuncio" | "busca" | "qr";
 
 function origemDaVisita(): Origem | null {
   const params = new URLSearchParams(window.location.search);
-  const naUrl: Origem | null = MARCAS_ANUNCIO.some((m) => params.get(m))
-    ? "anuncio"
+  const ehAnuncio = MARCAS_ANUNCIO.some((m) => params.get(m));
+  const naUrl: Origem | null = ehAnuncio
+    ? params.get("o") === "busca"
+      ? "busca"
+      : "anuncio"
     : params.get("o") === "qr"
       ? "qr"
       : null;
@@ -40,11 +46,12 @@ function origemDaVisita(): Origem | null {
   try {
     const guardada = sessionStorage.getItem(CHAVE) as Origem | null;
     // anúncio ganha de QR, inclusive se o QR tiver chegado primeiro
-    if (naUrl === "anuncio" || (naUrl && guardada !== "anuncio")) {
+    const ehAnuncioGuardado = guardada === "anuncio" || guardada === "busca";
+    if ((naUrl === "anuncio" || naUrl === "busca") || (naUrl && !ehAnuncioGuardado)) {
       sessionStorage.setItem(CHAVE, naUrl);
       return naUrl;
     }
-    return guardada === "anuncio" || guardada === "qr" ? guardada : null;
+    return guardada === "anuncio" || guardada === "busca" || guardada === "qr" ? guardada : null;
   } catch {
     return naUrl;
   }
@@ -60,7 +67,13 @@ export function Origem() {
     if (!origem) return;
 
     document.querySelectorAll<HTMLAnchorElement>('a[href*="wa.me/"]').forEach((a) => {
-      const texto = origem === "anuncio" ? a.dataset.waAnuncio : a.dataset.waQr;
+      // link sem a versão específica cai na de anúncio, e só então no padrão
+      const texto =
+        origem === "busca"
+          ? a.dataset.waBusca ?? a.dataset.waAnuncio
+          : origem === "anuncio"
+            ? a.dataset.waAnuncio
+            : a.dataset.waQr;
       if (!texto) return;
       try {
         const url = new URL(a.href);

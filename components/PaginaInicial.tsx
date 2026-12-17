@@ -35,6 +35,7 @@ export async function PaginaInicial({ idioma }: { idioma: Idioma }) {
   type LinkFoto = {
     href: string;
     anuncio?: string;
+    busca?: string;
     qr?: string;
     externo: boolean;
     foto: string;
@@ -50,6 +51,7 @@ export async function PaginaInicial({ idioma }: { idioma: Idioma }) {
     {
       href: wa.href,
       anuncio: wa["data-wa-anuncio"],
+      busca: wa["data-wa-busca"],
       qr: wa["data-wa-qr"],
       externo: true,
       foto: "/quem-atende/pedro-braco.jpg",
@@ -210,6 +212,7 @@ export async function PaginaInicial({ idioma }: { idioma: Idioma }) {
                     className={`link${l.paisagem ? " link-paisagem" : ""}`}
                     href={l.href}
                     {...(l.anuncio ? { "data-wa-anuncio": l.anuncio } : {})}
+                    {...(l.busca ? { "data-wa-busca": l.busca } : {})}
                     {...(l.qr ? { "data-wa-qr": l.qr } : {})}
                     {...(l.externo ? { target: "_blank", rel: "noreferrer" } : {})}
                   >
@@ -232,7 +235,7 @@ export async function PaginaInicial({ idioma }: { idioma: Idioma }) {
         </section>
       </main>
 
-      <BarraAcao waUrl={wa.href} waAnuncio={wa["data-wa-anuncio"]} waQr={wa["data-wa-qr"]} rotulo={t.btnWhats} />
+      <BarraAcao waUrl={wa.href} waAnuncio={wa["data-wa-anuncio"]} waBusca={wa["data-wa-busca"]} waQr={wa["data-wa-qr"]} rotulo={t.btnWhats} />
     </>
   );
 }
