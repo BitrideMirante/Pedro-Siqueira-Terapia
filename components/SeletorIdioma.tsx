@@ -1,19 +1,16 @@
 import { NOME_IDIOMA, OUTRO, ROTAS, SIGLA_IDIOMA } from "@/lib/textos";
 import type { Idioma } from "@/lib/whatsapp";
 
-// O link de troca de idioma, no alto da página.
-//
-// Fica no topo, e não só no rodapé, por causa de um caso específico: o
-// turista que acha o site pela busca ou pelo QR cai na versão em português,
-// não entende nada e sai antes de rolar até o fim. Pra ele, link no rodapé
-// não existe.
-//
-// Leva sempre para a página equivalente no outro idioma, nunca para a home
-// do outro idioma. A origem da visita vive em sessionStorage e sobrevive à
-// troca, então o carimbo do WhatsApp continua certo depois de trocar.
-//
-// O botão mostra a sigla do idioma de destino, "EN" na página em português
-// e "PT" na em inglês. O nome por extenso vai no aria-label e no title.
+function Globo() {
+  return (
+    <svg className="globo" viewBox="0 0 20 20" aria-hidden focusable="false">
+      <circle cx="10" cy="10" r="7.6" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <ellipse cx="10" cy="10" rx="3.4" ry="7.6" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M2.7 7.4h14.6M2.7 12.6h14.6" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
 export function SeletorIdioma({
   idioma,
   pagina,
@@ -27,15 +24,17 @@ export function SeletorIdioma({
   const codigo = outro === "en" ? "en" : "pt-BR";
 
   return (
-    <a
-      className={`idioma${className ? ` ${className}` : ""}`}
-      href={ROTAS[outro][pagina]}
-      hrefLang={codigo}
-      lang={codigo}
-      aria-label={NOME_IDIOMA[outro]}
-      title={NOME_IDIOMA[outro]}
-    >
-      {SIGLA_IDIOMA[outro]}
-    </a>
+    <span className={`idioma idioma-globo${className ? ` ${className}` : ""}`}>
+      <Globo />
+      <span className="idioma-atual" aria-current="true">
+        {SIGLA_IDIOMA[idioma]}
+      </span>
+      <span className="idioma-sep" aria-hidden>
+        /
+      </span>
+      <a href={ROTAS[outro][pagina]} hrefLang={codigo} title={NOME_IDIOMA[outro]} aria-label={NOME_IDIOMA[outro]}>
+        {SIGLA_IDIOMA[outro]}
+      </a>
+    </span>
   );
 }

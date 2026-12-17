@@ -227,6 +227,9 @@ video {
 /* ---------- seletor de idioma ---------- */
 
 .idioma {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-family: var(--text);
   font-size: 12px;
   font-weight: 600;
@@ -243,8 +246,8 @@ video {
   top: max(16px, env(safe-area-inset-top));
   right: var(--pad);
   color: #fff;
-  padding: 9px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.45);
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.3);
   backdrop-filter: blur(6px);
@@ -257,6 +260,80 @@ video {
 }
 
 /* na página de serviços o topo é claro: vai na mesma linha do "voltar" */
+.idioma-globo {
+  gap: 6px;
+}
+
+.globo {
+  width: 15px;
+  height: 15px;
+  display: block;
+  opacity: 0.85;
+}
+
+.idioma-globo a {
+  text-decoration: none;
+}
+
+.idioma-topo.idioma-globo .idioma-atual {
+  color: #fff;
+}
+
+.idioma-topo.idioma-globo .idioma-sep,
+.idioma-topo.idioma-globo a {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.idioma-topo.idioma-globo a:hover {
+  color: #fff;
+}
+
+.idioma-linha.idioma-globo .idioma-atual {
+  color: var(--ink);
+}
+
+.idioma-linha.idioma-globo .idioma-sep,
+.idioma-linha.idioma-globo a {
+  color: var(--muted);
+}
+
+.idioma-linha.idioma-globo a:hover {
+  color: var(--ink);
+}
+
+.bandeira-caixa {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 4px;
+  line-height: 0;
+  opacity: 0.55;
+  transition: opacity 0.2s, box-shadow 0.2s;
+}
+
+.bandeira-caixa.atual {
+  opacity: 1;
+}
+
+.bandeira-caixa:hover {
+  opacity: 1;
+}
+
+.bandeira {
+  width: 22px;
+  height: 15.7px;
+  border-radius: 2px;
+  display: block;
+}
+
+/* o anel marca em que idioma a página está */
+.idioma-topo .bandeira-caixa.atual {
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9);
+}
+
+.idioma-linha .bandeira-caixa.atual {
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+
 .idioma-linha {
   color: var(--muted);
 }
